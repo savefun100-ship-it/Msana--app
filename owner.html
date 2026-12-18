@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Msana Restaurant — Owner Dashboard</title>
+  <style>
+    :root {
+      --bg: #072015; --card: #0d2e20; --card-light: #133c2a;
+      --gold: #d4af37; --text: #f4f7f5; --muted: #9eb5aa;
+      --danger: #e05252; --success: #2ecc71; --warning: #f39c12;
+      --border: rgba(212, 175, 55, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); }
+    .brand h1 { font-size: 16px; color: var(--gold); }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .btn-sm { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 5px 9px; border-radius: 8px; font-size: 11px; cursor: pointer; text-decoration: none; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+    h2 { font-size: 15px; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 9px 0 4px; }
+    input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-size: 14px; outline: none; }
+    .btn { width: 100%; background: var(--gold); color: #072015; font-weight: 700; border: none; padding: 11px; border-radius: 10px; font-size: 14px; margin-top: 12px; cursor: pointer; }
+    .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+    .btn-success { background: var(--success); color: #051b0e; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat-box span { font-size: 11px; color: var(--muted); display: block; }
+    .stat-box strong { font-size: 15px; color: var(--gold); }
+    .row-item { background: var(--card-light); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 60; }
+    .nav-btn { background: none; border: none; color: var(--muted); padding: 9px 2px; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: var(--gold); font-weight: 700; border-top: 2px solid var(--gold); }
+    .hidden { display: none !important; }
+    .muted-sm { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="Msana" onerror="this.style.display='none'" />
+      <div><h1>MSANA OWNER</h1><span>ምሳና ብሉ ጠጡ • Control Center</span></div>
+    </div>
+    <button id="logoutBtn" class="btn-sm hidden" onclick="handleLogout()">Logout</button>
+  </header>
+
+  <div class="container">
+    <div id="loginBox" class="card">
+      <h2>Owner Secure Login</h2>
+      <label>Owner Email</label><input type="email" id="ownEmail" placeholder="owner@msana.com" />
+      <label>Password</label><input type="password" id="ownPass" placeholder="••••••••" />
+      <button class="btn" onclick="handleOwnerLogin()">Sign In as Owner</button>
+      <p id="loginErr" style="color:var(--danger); font-size:12px; margin-top:8px;"></p>
+    </div>
+
+    <div id="ownerApp" class="hidden">
+      <div id="otab-finance">
+        <div class="card">
+          <h2>Live Business & Cash Reconciliation</h2>
+          <div class="stat-grid">
+            <div class="stat-box"><span>Total Completed Sales</span><strong id="stSales">0 ETB</strong></div>
+            <div class="stat-box"><span>Staff + Owner Costs</span><strong id="stCosts" style="color:var(--danger);">0 ETB</strong></div>
+            <div class="stat-box"><span>Net Profit</span><strong id="stProfit" style="color:var(--success);">0 ETB</strong></div>
+            <div class="stat-box"><span>Unpaid Notepad Due</span><strong id="stUnpaid" style="color:var(--warning);">0 ETB</strong></div>
+            <div class="stat-box"><span>Expected Drawer Cash</span><strong id="stCashBox">0 ETB</strong></div>
+            <div class="stat-box"><span>Telebirr / Bank Sales</span><strong id="stBankBox">0 ETB</strong></div>
+          </div>
+          <label>Log Owner Income / Expense</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <select id="finType"><option value="expense">Expense (-)</option><option value="income">Extra Income (+)</option></select>
+            <input type="number" id="finAmt" placeholder="Amount (ETB)" />
+          </div>
+          <input type="text" id="finNote" placeholder="e.g., Monthly Rent, Staff Salary, Catering" style="margin-top:8px;" />
+          <button class="btn" onclick="saveOwnerFinance()">Add Finance Record</button>
+          <div id="ownFinanceList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card"><h2>Unpaid Customer Notepad (Live from Staff)</h2><div id="ownUnpaidList"><p class="muted-sm">No pending unpaid notes.</p></div></div>
+        <div class="card"><h2>Today's Staff Cost Log (Editable)</h2><div id="ownStaffCostsList"><p class="muted-sm">No staff costs logged today.</p></div></div>
+
+        <div class="card">
+          <h2><span>🧾 Order Cross-Check Log (Editable)</span><strong id="ownHistTotal" style="color:var(--gold);">0 ETB</strong></h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div><label>Filter Date</label><input type="date" id="ownHistDate" onchange="renderOwnerOrderLog()" /></div>
+            <div><label>Payment</label><select id="ownHistPay" onchange="renderOwnerOrderLog()"><option value="">All</option><option value="Cash">Cash</option><option value="Telebirr">Telebirr</option><option value="Unpaid">Unpaid</option></select></div>
+          </div>
+          <input type="text" id="ownHistSearch" placeholder="Search staff, table, dish, or TxRef..." oninput="renderOwnerOrderLog()" style="margin-bottom:10px;" />
+          <div id="ownOrderLogList"><p class="muted-sm">Loading order log...</p></div>
+        </div>
+      </div>
+      <!-- TAB 2: MENU, TOP SELLERS & CATEGORY MANAGER -->
+      <div id="otab-menu" class="hidden">
+        <div class="card">
+          <h2>🏆 Top-Selling Dishes Leaderboard</h2>
+          <div id="topDishesList"><p class="muted-sm">Calculating top sellers...</p></div>
+        </div>
+
+        <div class="card">
+          <h2><span>Menu Manager</span><button class="btn-sm" onclick="loadDefaultMenu()">⚡ Load Default Menu</button></h2>
+          <label>Dish Name (English)</label><input type="text" id="mName" placeholder="e.g., Special Beyaynetu" />
+          <label>Dish Name (Amharic - Optional)</label><input type="text" id="mNameAm" placeholder="e.g., ልዩ በያይነቱ" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div><label>Price (ETB)</label><input type="number" id="mPrice" placeholder="250" /></div>
+            <div><label>Category</label><select id="mCat"></select></div>
+          </div>
+          <label>Dish Photo (Auto-compressed 400px)</label><input type="file" id="mPhoto" accept="image/*" />
+          <button class="btn" onclick="addMenuItem()">Save Menu Item</button>
+        </div>
+
+        <div class="card">
+          <h2>Manage Categories</h2>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newCatName" placeholder="New Category (e.g., Breakfast, Juice)" style="margin-top:0;" />
+            <button class="btn" style="width:auto; margin-top:0; padding:0 16px;" onclick="addCategory()">+ Add</button>
+          </div>
+          <div id="ownCatList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card"><h2>Active Menu Items</h2><div id="ownMenuList"><p class="muted-sm">Loading menu...</p></div></div>
+      </div>
+
+      <!-- TAB 3: AI MARKETING & HAPPY HOUR -->
+      <div id="otab-marketing" class="hidden">
+        <div class="card">
+          <h2>⚡ Live Happy Hour & Promo Banner</h2>
+          <input type="text" id="hhText" placeholder="⚡ HAPPY HOUR: 15% OFF all combos 2PM - 5PM!" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <button class="btn btn-success" style="margin-top:0;" onclick="toggleHappyHour(true)">Activate Banner</button>
+            <button class="btn btn-danger" style="margin-top:0;" onclick="toggleHappyHour(false)">Turn Off Banner</button>
+          </div>
+          <label>Promo Video URL (Optional)</label><input type="text" id="promoVidUrl" placeholder="https://...mp4" />
+          <button class="btn btn-outline" onclick="savePromoVideo()">Save Video Ad Link</button>
+        </div>
+
+        <div class="card">
+          <h2>🤖 AI Marketing & Promo Writer (EN + አማርኛ)</h2>
+          <select id="aiPromoGoal"><option value="lunch">Busy Lunch Rush Special</option><option value="slow">Fill Slow Afternoon Tables (Happy Hour)</option><option value="fasting">Fasting Day (የጾም) Special</option><option value="streak">5-Day Loyalty Streak Promo</option></select>
+          <button class="btn" onclick="generateAiPromo()">✨ Generate Telegram & TikTok Promo</button>
+          <textarea id="aiPromoOut" rows="5" style="margin-top:10px;" placeholder="Your bilingual promo post will appear here..."></textarea>
+          <button class="btn btn-outline" onclick="copyAiPromo()">📋 Copy Post for Telegram / TikTok</button>
+        </div>
+      </div>
+      <!-- TAB 4: STAFF APPROVALS, BAR INVENTORY PERMISSION & BAR STOCK -->
+      <div id="otab-staff" class="hidden">
+        <div class="card">
+          <h2>Staff Approvals & Bar Inventory Access</h2>
+          <p class="muted-sm" style="margin-bottom:8px;">Approve staff accounts, grant <b>🍸 Bar Stock Access</b> to your designated bartender, or chat on Telegram.</p>
+          <div id="ownStaffList"><p class="muted-sm">Loading staff...</p></div>
+        </div>
+
+        <div class="card">
+          <h2>🍸 Live Bar Stock (Editable) & Logs</h2>
+          <div id="ownBarStockList"><p class="muted-sm">No bar stock logged yet.</p></div>
+          <div id="ownBarLogsList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: PAYMENTS & CUSTOMER COMMENTS (WITH AMHARIC READER) -->
+      <div id="otab-settings" class="hidden">
+        <div class="card">
+          <h2>Payment Methods (Telebirr / Bank)</h2>
+          <label>Method Name</label><input type="text" id="payName" placeholder="e.g., Telebirr Merchant" />
+          <label>Account Number / Instructions</label><input type="text" id="payAcct" placeholder="e.g., 0911223344 (Msana Restaurant)" />
+          <button class="btn" onclick="addPaymentMethod()">Add Payment Method</button>
+          <div id="ownPayList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span id="cmpSecTitle">Customer Comments & Alerts</span>
+            <button class="btn-sm" id="cmpLangBtn" onclick="toggleCmpLang()">አማርኛ አንብብ</button>
+          </h2>
+          <p class="muted-sm" id="cmpSecSub" style="margin-bottom:8px;">Shows customer feedback, whether they requested a reply, and their contact info.</p>
+          <div id="ownCmpList"><p class="muted-sm">No comments or alerts yet.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="ownerNav" class="nav-bar hidden">
+    <button class="nav-btn active" onclick="switchOtab('finance',this)"><span>💰</span><span>Profit</span></button>
+    <button class="nav-btn" onclick="switchOtab('menu',this)"><span>🍽️</span><span>Menu</span></button>
+    <button class="nav-btn" onclick="switchOtab('marketing',this)"><span>🤖</span><span>AI Promo</span></button>
+    <button class="nav-btn" onclick="switchOtab('staff',this)"><span>🍸</span><span>Staff/Bar</span></button>
+    <button class="nav-btn" onclick="switchOtab('settings',this)"><span>💬</span><span>Comments</span></button>
+  </nav>
+
+  <script type="module">
+    const base = "https://www." + "gstatic.com" + "/firebasejs/10.12.2/";
+    const { initializeApp } = await import(base + "firebase-app.js");
+    const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(base + "firebase-auth.js");
+    const { getDatabase, ref, set, push, update, remove, onValue } = await import(base + "firebase-database.js");
+
+    const OWNER_UID = "hCSyTsjNZxaMWMhcYnyTNlKq0y53";
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkrzZOLE54KB3_eOlhpYFFAP8-VLQ_feM",
+      authDomain: "msana-restaurant" + ".firebaseapp.com",
+      databaseURL: "https://" + "msana-restaurant-default-rtdb" + ".firebaseio.com",
+      projectId: "msana-restaurant",
+      storageBucket: "msana-restaurant" + ".appspot.com",
+      appId: "1:000000000000:web:msanaapp"
+    };
+
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getDatabase(app);
+    const getTodayKey = () => new Date(Date.now() + 10800000).toISOString().slice(0, 10);
+    let cmpLang = "en", cmpCache = [], menuCatsObj = {}, latestMenuItems = [], ownOrdersCache = [], topDish = "Special Beyaynetu";
+    let salesTotal = 0, cashSales = 0, bankSales = 0, ownExp = 0, ownInc = 0, staffExp = 0, cashDrawerCosts = 0;
+
+    window.handleOwnerLogin = async () => { try { await signInWithEmailAndPassword(auth, document.getElementById("ownEmail").value.trim(), document.getElementById("ownPass").value.trim()); } catch (err) { document.getElementById("loginErr").textContent = err.message; } };
+    window.handleLogout = () => signOut(auth);
+    window.switchOtab = (t, b) => { ["finance", "menu", "marketing", "staff", "settings"].forEach(x => document.getElementById("otab-" + x).classList.add("hidden")); document.getElementById("otab-" + t).classList.remove("hidden"); document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); };
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user || user.uid !== OWNER_UID) { if (user) { alert("Owner UID only."); signOut(auth); } document.getElementById("loginBox").classList.remove("hidden"); document.getElementById("ownerApp").classList.add("hidden"); document.getElementById("ownerNav").classList.add("hidden"); document.getElementById("logoutBtn").classList.add("hidden"); return; }
+      document.getElementById("loginBox").classList.add("hidden"); document.getElementById("ownerApp").classList.remove("hidden"); document.getElementById("ownerNav").classList.remove("hidden"); document.getElementById("logoutBtn").classList.remove("hidden");
+      startOwnerSync();
+    });
+
+    function refreshStats() {
+      const totalC = ownExp + staffExp, net = (salesTotal + ownInc) - totalC;
+      document.getElementById("stSales").textContent = (salesTotal + ownInc) + " ETB";
+      document.getElementById("stCosts").textContent = totalC + " ETB";
+      document.getElementById("stProfit").textContent = net + " ETB";
+      document.getElementById("stCashBox").textContent = Math.max(0, cashSales - cashDrawerCosts) + " ETB";
+      document.getElementById("stBankBox").textContent = bankSales + " ETB";
+    }
+
+    function renderTopDishes() {
+      const counts = {};
+      ownOrdersCache.filter(o => o.status !== "rejected").forEach(o => (o.items || []).forEach(it => {
+        const m = it.match(/^(\d+)x\s+(.+)$/), q = m ? Number(m[1]) : 1, name = m ? m[2] : it;
+        counts[name] = (counts[name] || 0) + q;
+      }));
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      if (sorted.length) topDish = sorted[0][0];
+      document.getElementById("topDishesList").innerHTML = !sorted.length ? "<p class='muted-sm'>No order data yet.</p>" : sorted.map(([n, c], i) => "<div class='row-item' style='display:flex;justify-content:space-between;'><b>#" + (i + 1) + " " + n + "</b><span style='color:var(--gold);font-weight:700;'>" + c + " sold</span></div>").join("");
+    }
+
+    function renderCatsUI() {
+      const savedCats = Object.values(menuCatsObj || {}), itemCats = [...new Set(latestMenuItems.map(m => m.category).filter(Boolean))];
+      const all = [...new Set([...savedCats, ...itemCats])]; if (!all.length) all.push("Fasting", "Non-Fasting", "Drinks");
+      document.getElementById("mCat").innerHTML = all.map(c => "<option value='" + c + "'>" + c + "</option>").join("");
+      document.getElementById("ownCatList").innerHTML = all.map(c => "<div class='row-item' style='display:flex;justify-content:space-between;align-items:center;'><b>" + c + "</b><div style='display:flex;gap:6px;'><button class='btn-sm' onclick=\"renameCategory('" + c + "')\">✏️ Rename</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"deleteCategory('" + c + "')\">Delete</button></div></div>").join("");
+    }
+    window.toggleCmpLang = () => {
+      cmpLang = cmpLang === "en" ? "am" : "en";
+      document.getElementById("cmpLangBtn").textContent = cmpLang === "am" ? "Read in English" : "አማርኛ አንብብ";
+      document.getElementById("cmpSecTitle").textContent = cmpLang === "am" ? "የደንበኞች አስተያየት እና ጥሪ" : "Customer Comments & Alerts";
+      document.getElementById("cmpSecSub").textContent = cmpLang === "am" ? "ደንበኞች መልስ ይፈልጉ እንደሆነ እና ስልካቸውን እዚህ ይመልከቱ።" : "Shows customer feedback, whether they requested a reply, and their contact info.";
+      renderComplaints();
+    };
+
+    window.renderOwnerOrderLog = () => {
+      const fDate = document.getElementById("ownHistDate")?.value || "", fPay = (document.getElementById("ownHistPay")?.value || "").toLowerCase(), q = (document.getElementById("ownHistSearch")?.value || "").toLowerCase().trim();
+      const filtered = ownOrdersCache.filter(o => {
+        const oDate = o.dateKey || (o.createdAt ? new Date(o.createdAt + 10800000).toISOString().slice(0, 10) : "");
+        const blob = ((o.table || "") + " " + (o.takenBy || "") + " " + (o.handledBy || "") + " " + (o.txRef || "") + " " + (o.items || []).join(" ")).toLowerCase();
+        return (!fDate || oDate === fDate) && (!fPay || (o.payment || "").toLowerCase().includes(fPay)) && (!q || blob.includes(q));
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      document.getElementById("ownHistTotal").textContent = filtered.filter(o => o.status !== "rejected").reduce((s, o) => s + Number(o.total || 0), 0) + " ETB (" + filtered.length + ")";
+      document.getElementById("ownOrderLogList").innerHTML = !filtered.length ? "<p class='muted-sm'>No matching orders.</p>" : filtered.slice(0, 50).map(o => {
+        const dt = o.createdAt ? new Date(o.createdAt + 10800000).toISOString().replace("T", " ").slice(0, 16) : "";
+        return "<div class='row-item'><div style='display:flex;justify-content:space-between;'><b>" + (o.table || "Walk-In") + " • " + (o.total || 0) + " ETB</b><b style='font-size:11px;text-transform:uppercase;color:" + (o.status === "rejected" ? "var(--danger)" : "var(--success)") + ";'>" + o.status + "</b></div><div style='font-size:13px;margin:4px 0;'>" + (o.items || []).join(", ") + "</div><div class='muted-sm'>🕒 " + dt + " • 💳 " + (o.payment || "Cash") + " • Taken: " + (o.takenBy || "App") + (o.handledBy ? " • Done: " + o.handledBy : "") + "</div><div style='display:flex;gap:6px;margin-top:6px;'><button class='btn-sm' onclick=\"editOrderOwner('" + o.id + "'," + (o.total || 0) + ",'" + o.status + "')\">✏️ Edit</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"delOrderOwner('" + o.id + "')\">🗑️ Delete</button></div></div>";
+      }).join("");
+    };
+
+    function renderComplaints() {
+      const el = document.getElementById("ownCmpList");
+      if (!cmpCache.length) { el.innerHTML = "<p class='muted-sm'>" + (cmpLang === "am" ? "ምንም አስተያየት የለም።" : "No comments yet.") + "</p>"; return; }
+      el.innerHTML = cmpCache.map(c => {
+        const want = c.wantReply ? (cmpLang === "am" ? "📩 መልስ ይፈልጋል: አዎ (" + (c.contact || "የለም") + ")" : "📩 Wants Feedback: YES (" + (c.contact || "No contact") + ")") : (cmpLang === "am" ? "👍 መልስ አይፈልግም" : "👍 Wants Feedback: No");
+        return "<div class='row-item'><div style='display:flex;justify-content:space-between;'><b>" + (c.table || "") + " (" + (c.from || "Guest") + ")</b><span>" + (c.reviewed ? "✅" : "🆕") + "</span></div><p style='font-size:14px;margin:6px 0;'>" + c.message + "</p><div class='muted-sm' style='color:var(--gold);margin-bottom:8px;'>" + want + "</div><div style='display:flex;gap:8px;'><button class='btn-sm' onclick=\"markCmpReviewed('" + c.id + "')\">" + (cmpLang === "am" ? "ታይቷል" : "Mark Reviewed") + "</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"delCmp('" + c.id + "')\">" + (cmpLang === "am" ? "አጥፋ" : "Dismiss") + "</button></div></div>";
+      }).join("");
+    }
+
+    let synced = false;
+    function startOwnerSync() {
+      if (synced) return; synced = true;
+      onValue(ref(db, "orders"), (s) => {
+        ownOrdersCache = Object.entries(s.val() || {}).map(([id, o]) => ({ id, ...o }));
+        const valid = ownOrdersCache.filter(o => o.status === "completed" || o.status === "accepted");
+        salesTotal = valid.reduce((sum, o) => sum + Number(o.total || 0), 0);
+        cashSales = valid.filter(o => !(o.payment || "").toLowerCase().includes("telebirr") && !(o.payment || "").toLowerCase().includes("bank") && !(o.payment || "").toLowerCase().includes("unpaid")).reduce((sum, o) => sum + Number(o.total || 0), 0);
+        bankSales = valid.filter(o => (o.payment || "").toLowerCase().includes("telebirr") || (o.payment || "").toLowerCase().includes("bank")).reduce((sum, o) => sum + Number(o.total || 0), 0);
+        refreshStats(); renderOwnerOrderLog(); renderTopDishes();
+      });
+      onValue(ref(db, "finance"), (s) => {
+        const l = Object.entries(s.val() || {}).map(([id, f]) => ({ id, ...f }));
+        ownExp = l.filter(x => x.type === "expense").reduce((a, b) => a + Number(b.amount || 0), 0);
+        ownInc = l.filter(x => x.type === "income").reduce((a, b) => a + Number(b.amount || 0), 0); refreshStats();
+        document.getElementById("ownFinanceList").innerHTML = l.slice(-8).reverse().map(f => "<div class='row-item' style='display:flex;justify-content:space-between;align-items:center;'><div><b>" + (f.note || f.type) + "</b><div class='muted-sm'>" + f.type.toUpperCase() + "</div></div><div style='display:flex;gap:6px;align-items:center;'><b style='color:" + (f.type === "expense" ? "var(--danger)" : "var(--success)") + ";'>" + f.amount + " ETB</b><button class='btn-sm' onclick=\"editFinOwner('" + f.id + "'," + f.amount + ",'" + (f.note || "") + "')\">✏️</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"delFinOwner('" + f.id + "')\">🗑️</button></div></div>").join("");
+      });
+      onValue(ref(db, "costs"), (s) => {
+        const all = Object.entries(s.val() || {}).map(([id, c]) => ({ id, ...c }));
+        staffExp = all.reduce((a, b) => a + Number(b.amount || 0), 0);
+        cashDrawerCosts = all.filter(c => (c.source || "").includes("Cash")).reduce((a, b) => a + Number(b.amount || 0), 0); refreshStats();
+        const today = all.filter(c => c.dateKey === getTodayKey());
+        document.getElementById("ownStaffCostsList").innerHTML = !today.length ? "<p class='muted-sm'>No staff costs today.</p>" : today.map(c => "<div class='row-item' style='display:flex;justify-content:space-between;align-items:center;'><div><b>" + c.title + "</b><div class='muted-sm'>" + c.category + " • By " + c.loggedBy + "</div></div><div style='display:flex;gap:6px;align-items:center;'><b style='color:var(--danger);'>" + c.amount + " ETB</b><button class='btn-sm' onclick=\"editCostOwner('" + c.id + "'," + c.amount + ",'" + c.title + "')\">✏️</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"delCostOwner('" + c.id + "')\">🗑️</button></div></div>").join("");
+      });
+      onValue(ref(db, "unpaid_notes"), (s) => { const notes = Object.entries(s.val() || {}).map(([id, n]) => ({ id, ...n })).filter(n => !n.paid); document.getElementById("stUnpaid").textContent = notes.reduce((a, b) => a + Number(b.amount || 0), 0) + " ETB"; document.getElementById("ownUnpaidList").innerHTML = !notes.length ? "<p class='muted-sm'>No pending unpaid notes.</p>" : notes.map(n => "<div class='row-item'><div style='display:flex;justify-content:space-between;'><b>" + n.customerName + "</b><b style='color:var(--warning);'>" + n.amount + " ETB</b></div><div class='muted-sm'>" + n.itemsUsed + " • By " + n.loggedBy + "</div><div style='display:flex;gap:6px;margin-top:6px;'><button class='btn btn-success' style='padding:6px;font-size:12px;margin-top:0;' onclick=\"settleNote('" + n.id + "')\">✅ Mark Settled</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"delNoteOwner('" + n.id + "')\">🗑️</button></div></div>").join(""); });
+      onValue(ref(db, "config/categories"), (s) => { menuCatsObj = s.val() || {}; renderCatsUI(); });
+      onValue(ref(db, "menu"), (s) => { latestMenuItems = Object.entries(s.val() || {}).map(([id, m]) => ({ id, ...m })); renderCatsUI(); document.getElementById("ownMenuList").innerHTML = !latestMenuItems.length ? "<p class='muted-sm'>Empty menu.</p>" : latestMenuItems.map(m => "<div class='row-item'><div style='display:flex;justify-content:space-between;align-items:center;'><b>" + m.name + " <span class='muted-sm'>(" + (m.category || "") + ")</span></b><input type='number' value='" + m.price + "' style='width:80px;padding:5px;' onchange=\"editPrice('" + m.id + "',this.value)\" /></div><div style='display:flex;gap:6px;margin-top:8px;'><button class='btn-sm' onclick=\"toggleSoldOut('" + m.id + "'," + (!m.soldOut) + ")\">" + (m.soldOut ? "🔴 Sold Out" : "🟢 In Stock") + "</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"delMenu('" + m.id + "')\">Delete</button></div></div>").join(""); });
+      onValue(ref(db, "staff"), (s) => { const list = Object.entries(s.val() || {}).map(([k, v]) => ({ key: k, ...v })); document.getElementById("ownStaffList").innerHTML = !list.length ? "<p class='muted-sm'>No staff yet.</p>" : list.map(st => "<div class='row-item'><div style='display:flex;justify-content:space-between;'><b>" + st.name + "</b><span>" + (st.approved ? "✅ Approved" : "⏳ Pending") + (st.barApproved ? " • 🍸 Bar" : "") + "</span></div><div class='muted-sm'>" + (st.email || "") + " • TG: " + st.id + "</div><div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;'>" + (!st.approved ? "<button class='btn-sm' onclick=\"approveStaff('" + st.key + "')\">Approve Staff</button>" : "") + "<button class='btn-sm' onclick=\"toggleBarRole('" + st.key + "'," + (!st.barApproved) + ")\">" + (st.barApproved ? "Revoke Bar" : "🍸 Grant Bar") + "</button><a class='btn-sm' href='tg://user?id=" + st.id + "'>💬 TG</a></div></div>").join(""); });
+      onValue(ref(db, "bar_inventory"), (s) => { const items = Object.entries(s.val() || {}).map(([k, v]) => ({ key: k, ...v })); document.getElementById("ownBarStockList").innerHTML = !items.length ? "<p class='muted-sm'>No bar stock logged yet.</p>" : items.map(b => "<div class='row-item' style='display:flex;justify-content:space-between;align-items:center;'><div><b>" + b.name + "</b><div class='muted-sm'>" + (b.lastAction || "") + " • By " + (b.updatedBy || "") + "</div></div><div style='display:flex;gap:6px;align-items:center;'><b style='color:var(--gold);'>" + b.qty + " pcs</b><button class='btn-sm' onclick=\"editBarOwner('" + b.key + "'," + b.qty + ")\">✏️</button><button class='btn-sm' style='border-color:var(--danger);color:var(--danger);' onclick=\"delBarOwner('" + b.key + "')\">🗑️</button></div></div>").join(""); });
+      onValue(ref(db, "bar_logs"), (s) => { const logs = Object.values(s.val() || {}).reverse().slice(0, 12); document.getElementById("ownBarLogsList").innerHTML = logs.map(l => "<div class='muted-sm' style='padding:4px 0;border-bottom:1px dashed var(--border);'>🍸 <b>" + l.name + "</b>: " + l.action + " " + l.qty + " (" + l.beforeQty + " → " + l.afterQty + ") by " + l.loggedBy + "</div>").join(""); });
+      onValue(ref(db, "complaints"), (s) => { cmpCache = Object.entries(s.val() || {}).map(([id, c]) => ({ id, ...c })).reverse(); renderComplaints(); });
+      onValue(ref(db, "config/payments"), (s) => { document.getElementById("ownPayList").innerHTML = Object.entries(s.val() || {}).map(([id, p]) => "<div class='row-item' style='display:flex;justify-content:space-between;'><div><b>" + p.name + "</b><div class='muted-sm'>" + p.account + "</div></div><button class='btn-sm' onclick=\"delPay('" + p.id + "')\">✕</button></div>").join(""); });
+    }
+
+    window.editOrderOwner = async (id, curT, curS) => { const t = prompt("Edit Order Total (ETB):", curT); if (t === null) return; const s = prompt("Edit Status (completed, accepted, pending, rejected):", curS); if (s !== null) await update(ref(db, "orders/" + id), { total: Number(t), status: s.trim(), editedByOwner: true }); };
+    window.delOrderOwner = (id) => { if (confirm("Delete this order permanently?")) remove(ref(db, "orders/" + id)); };
+    window.editCostOwner = async (id, curA, curT) => { const t = prompt("Edit Expense Description:", curT); if (t === null) return; const a = prompt("Edit Amount (ETB):", curA); if (a !== null) await update(ref(db, "costs/" + id), { title: t.trim(), amount: Number(a), editedByOwner: true }); };
+    window.delCostOwner = (id) => { if (confirm("Delete this staff cost?")) remove(ref(db, "costs/" + id)); };
+    window.editFinOwner = async (id, curA, curN) => { const n = prompt("Edit Note:", curN); if (n === null) return; const a = prompt("Edit Amount (ETB):", curA); if (a !== null) await update(ref(db, "finance/" + id), { note: n.trim(), amount: Number(a) }); };
+    window.delFinOwner = (id) => { if (confirm("Delete finance record?")) remove(ref(db, "finance/" + id)); };
+    window.delNoteOwner = (id) => { if (confirm("Delete unpaid note?")) remove(ref(db, "unpaid_notes/" + id)); };
+    window.editBarOwner = async (k, q) => { const n = prompt("Adjust Bar Stock Quantity:", q); if (n !== null) await update(ref(db, "bar_inventory/" + k), { qty: Number(n), updatedBy: "Owner" }); };
+    window.delBarOwner = (k) => { if (confirm("Delete bar item?")) remove(ref(db, "bar_inventory/" + k)); };
+
+    window.addCategory = async () => { const n = document.getElementById("newCatName").value.trim(); if (!n) return alert("Enter category name."); await set(push(ref(db, "config/categories")), n); document.getElementById("newCatName").value = ""; };
+    window.renameCategory = async (oldN) => { const nw = prompt("Rename '" + oldN + "' to:", oldN); if (!nw || nw.trim() === oldN) return; const c = nw.trim(); for (const [id, v] of Object.entries(menuCatsObj)) if (v === oldN) await set(ref(db, "config/categories/" + id), c); if (!Object.values(menuCatsObj).includes(c)) await set(push(ref(db, "config/categories")), c); for (const m of latestMenuItems) if (m.category === oldN) await update(ref(db, "menu/" + m.id), { category: c }); };
+    window.deleteCategory = async (catN) => { if (!confirm("Remove '" + catN + "'?")) return; for (const [id, v] of Object.entries(menuCatsObj)) if (v === catN) await remove(ref(db, "config/categories/" + id)); };
+
+    function compressImg(file) { return new Promise((res) => { if (!file) return res(""); const r = new FileReader(); r.onload = (e) => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 400 / img.width); c.width = img.width * sc; c.height = img.height * sc; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.72)); }; img.src = e.target.result; }; r.readAsDataURL(file); }); }
+    window.addMenuItem = async () => { const name = document.getElementById("mName").value.trim(), nameAm = document.getElementById("mNameAm").value.trim(), price = Number(document.getElementById("mPrice").value), category = document.getElementById("mCat").value || "Food"; if (!name || !price) return alert("Enter dish name and price."); const image = await compressImg(document.getElementById("mPhoto").files[0]); await set(push(ref(db, "menu")), { name, nameAm, price, category, image, soldOut: false }); ["mName", "mNameAm", "mPrice", "mPhoto"].forEach(id => document.getElementById(id).value = ""); alert("Menu item saved!"); };
+    window.loadDefaultMenu = async () => { const defs = [{ name: "Special Beyaynetu", nameAm: "ልዩ በያይነቱ", price: 240, category: "Fasting" }, { name: "Shiro Tegabino", nameAm: "ሽሮ ተጋቢኖ", price: 180, category: "Fasting" }, { name: "Tibs Firfir", nameAm: "ጥብስ ፍርፍር", price: 320, category: "Non-Fasting" }, { name: "Special Kitfo", nameAm: "ልዩ ክትፎ", price: 480, category: "Non-Fasting" }, { name: "Msana Buna (Coffee)", nameAm: "ምሳና ቡና", price: 45, category: "Drinks" }]; for (const d of defs) await set(push(ref(db, "menu")), { ...d, image: "logo.jpg", soldOut: false }); alert("Default menu loaded!"); };
+    window.editPrice = (id, p) => update(ref(db, "menu/" + id), { price: Number(p) });
+    window.toggleSoldOut = (id, v) => update(ref(db, "menu/" + id), { soldOut: v });
+    window.delMenu = (id) => { if (confirm("Delete item?")) remove(ref(db, "menu/" + id)); };
+    window.saveOwnerFinance = async () => { const type = document.getElementById("finType").value, amount = Number(document.getElementById("finAmt").value), note = document.getElementById("finNote").value.trim(); if (!amount) return; await set(push(ref(db, "finance")), { type, amount, note, createdAt: Date.now() }); document.getElementById("finAmt").value = ""; document.getElementById("finNote").value = ""; };
+    window.settleNote = (id) => update(ref(db, "unpaid_notes/" + id), { paid: true, paidMethod: "Owner Settled", paidAt: Date.now() });
+    window.approveStaff = (k) => update(ref(db, "staff/" + k), { approved: true });
+    window.toggleBarRole = (k, val) => update(ref(db, "staff/" + k), { barApproved: val });
+    window.markCmpReviewed = (id) => update(ref(db, "complaints/" + id), { reviewed: true });
+    window.delCmp = (id) => remove(ref(db, "complaints/" + id));
+    window.addPaymentMethod = async () => { const name = document.getElementById("payName").value.trim(), account = document.getElementById("payAcct").value.trim(); if (!name) return; await set(push(ref(db, "config/payments")), { name, account }); document.getElementById("payName").value = ""; document.getElementById("payAcct").value = ""; };
+    window.delPay = (id) => remove(ref(db, "config/payments/" + id));
+    window.toggleHappyHour = (active) => { const text = document.getElementById("hhText").value.trim() || "⚡ HAPPY HOUR ACTIVE! Special discounts now!"; update(ref(db, "config/happyHour"), { active, text }); alert(active ? "Happy Hour Banner LIVE!" : "Banner turned off."); };
+    window.savePromoVideo = () => { update(ref(db, "config"), { promoVideo: document.getElementById("promoVidUrl").value.trim() }); alert("Video link saved!"); };
+    window.generateAiPromo = () => { const g = document.getElementById("aiPromoGoal").value, posts = { lunch: "🍽️ LUNCH RUSH AT MSANA! Fresh " + topDish + " served fast & hot.\n🇪🇹 ምሳዎን በምሳና ሬስቶራንት! ትኩስ " + topDish + " በፍጥነት ይቀርባል። Order via @Msanabot!", slow: "⚡ MSANA HAPPY HOUR (2PM - 5PM)! 15% OFF combos + Free Buna ☕!\n🇪🇹 የከሰዓት ልዩ ቅናሽ! ከ8:00 - 11:00 ሰዓት ሲመጡ 15% ቅናሽ እና ነፃ ቡና ያገኛሉ!", fasting: "🌱 FASTING SPECIAL (የጾም ልዩ)! Rich Shiro & Special Beyaynetu made fresh today.\n🇪🇹 የጾም ልዩ ምግቦች! ጣፋጭ ሽሮ እና ልዩ በያይነቱ በምሳና ይጠብቅዎታል።", streak: "🔥 5-DAY STREAK REWARD! Visit Msana 5 days in a row & unlock your VIP discount!\n🇪🇹 የ5 ቀን ሽልማት! 5 ተከታታይ ቀናት በምሳና ሲመገቡ ልዩ ቅናሽ ያግኙ!" }; document.getElementById("aiPromoOut").value = posts[g]; };
+    window.copyAiPromo = () => { const el = document.getElementById("aiPromoOut"); el.select(); navigator.clipboard?.writeText(el.value); alert("Promo copied!"); };
+  </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Msana Restaurant — Staff Portal</title>
+  <style>
+    :root {
+      --bg: #072015; --card: #0d2e20; --card-light: #133c2a;
+      --gold: #d4af37; --text: #f4f7f5; --muted: #9eb5aa;
+      --danger: #e05252; --success: #2ecc71; --warning: #f39c12;
+      --border: rgba(212, 175, 55, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); }
+    .brand h1 { font-size: 16px; color: var(--gold); }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .btn-sm { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; text-decoration: none; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+    h2 { font-size: 15px; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 9px 0 4px; }
+    input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-size: 14px; outline: none; }
+    .btn { width: 100%; background: var(--gold); color: #072015; font-weight: 700; border: none; padding: 11px; border-radius: 10px; font-size: 14px; margin-top: 12px; cursor: pointer; }
+    .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+    .btn-success { background: var(--success); color: #051b0e; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warning); color: #072015; }
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; z-index: 60; }
+    .nav-btn { flex: 1; background: none; border: none; color: var(--muted); padding: 9px 2px; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: var(--gold); font-weight: 700; border-top: 2px solid var(--gold); }
+    .nav-icon { font-size: 16px; }
+    .order-item { background: var(--card-light); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700; text-transform: uppercase; }
+    .badge-pending { background: rgba(243, 156, 18, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+    .badge-accepted { background: rgba(46, 204, 113, 0.2); color: var(--success); border: 1px solid var(--success); }
+    .badge-streak { background: rgba(212, 175, 55, 0.2); color: var(--gold); border: 1px solid var(--gold); display: inline-block; margin-top: 4px; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .action-row button { margin-top: 0; padding: 8px; font-size: 12px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 250px; overflow-y: auto; margin-top: 8px; }
+    .menu-chip { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: left; color: var(--text); cursor: pointer; display: flex; gap: 8px; align-items: center; }
+    .menu-chip strong { display: block; font-size: 12px; color: var(--gold); }
+    .menu-chip span { font-size: 11px; color: var(--muted); }
+    .cart-line { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+    .qty-ctrl button { background: var(--card-light); border: 1px solid var(--gold); color: var(--gold); width: 24px; height: 24px; border-radius: 6px; font-weight: bold; }
+    .streak-dots { display: flex; gap: 6px; margin: 10px 0; }
+    .dot { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .dot.filled { background: var(--gold); color: #072015; border-color: var(--gold); }
+    .hidden { display: none !important; }
+    .text-gold { color: var(--gold); }
+    .text-muted { color: var(--muted); font-size: 12px; }
+    .summary-strip { display: flex; justify-content: space-between; background: var(--bg); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="Msana" onerror="this.style.display='none'" />
+      <div><h1>MSANA STAFF</h1><span id="staffSubtitle">ምሳና ብሉ ጠጡ • Staff Portal</span></div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <a href="index.html?table=Staff-View" target="_blank" class="btn-sm">📱 Menu</a>
+      <button id="logoutBtn" class="btn-sm hidden" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="authSection" class="card">
+      <h2 id="authTitle">Staff Login</h2>
+      <div id="registerFields" class="hidden">
+        <label>Full Name</label><input type="text" id="regName" placeholder="e.g., Dawit Bekele" />
+        <label>Numeric Telegram Chat ID</label><input type="number" id="regTgId" placeholder="e.g., 7585488033" />
+      </div>
+      <label>Email Address</label><input type="email" id="authEmail" placeholder="staff@msana.com" />
+      <label>Password</label><input type="password" id="authPass" placeholder="••••••••" />
+      <button class="btn" id="authSubmitBtn" onclick="handleAuth()">Sign In</button>
+      <button class="btn btn-outline" onclick="toggleAuthMode()" id="authToggleBtn">New Staff? Register Account</button>
+      <p style="text-align:center; margin-top:12px;"><a href="#" onclick="handleForgotPassword()" style="color:var(--gold); font-size:12px;">Forgot Password?</a></p>
+      <p id="authMsg" style="color:var(--warning); font-size:13px; margin-top:10px; text-align:center;"></p>
+    </div>
+    <div id="pendingApprovalSection" class="card hidden">
+      <h2>Request Owner Approval</h2>
+      <p class="text-muted" style="font-size:13px; margin-bottom:8px;">
+        Enter your Name and numeric Telegram Chat ID so the Owner can approve you in <b>owner.html</b>:
+      </p>
+      <label>Your Name</label><input type="text" id="linkName" placeholder="e.g., Milla" />
+      <label>Numeric Telegram Chat ID</label><input type="number" id="linkTgId" placeholder="e.g., 7585488033" />
+      <button class="btn" onclick="requestStaffApproval()">Send Approval Request</button>
+      <button class="btn btn-outline" onclick="location.reload()">Refresh Status</button>
+    </div>
+
+    <div id="appSection" class="hidden">
+      <div id="tab-orders">
+        <div class="card">
+          <h2><span>Live Order Queue</span><span id="activeOrderCount" class="badge badge-pending">0 Active</span></h2>
+          <div id="ordersList"><p class="text-muted">Loading live orders...</p></div>
+        </div>
+      </div>
+
+      <div id="tab-walkin" class="hidden">
+        <div class="card">
+          <h2>Full Menu & Walk-In Order</h2>
+          <label>Table Number or Customer Name</label>
+          <input type="text" id="walkinTable" placeholder="e.g., Table 4 or Walk-in Abebe" />
+          <label>Category Filter & Search</label>
+          <div id="walkinCatTabs" style="display:flex; gap:6px; overflow-x:auto; padding:6px 0;"></div>
+          <input type="text" id="menuSearch" placeholder="Search English or Amharic dish..." oninput="renderMenuPicker()" />
+          <div id="menuPickerGrid" class="menu-grid"></div>
+          <div style="margin-top:14px;"><label>Selected Order Items</label><div id="walkinCartList"><p class="text-muted">No items selected yet.</p></div></div>
+          <div class="summary-strip" style="margin-top:12px;"><span>Total Amount:</span><strong class="text-gold"><span id="walkinTotal">0</span> ETB</strong></div>
+          <label>Payment Status / Method</label>
+          <select id="walkinPayment">
+            <option value="Cash (Paid)">Cash (Paid)</option>
+            <option value="Telebirr / Bank (Paid)">Telebirr / Bank (Paid)</option>
+            <option value="Unpaid / Pay Later">Unpaid / Pay Later (Adds to Notepad)</option>
+          </select>
+          <label>Order Note / Reference (Optional)</label>
+          <input type="text" id="walkinNote" placeholder="e.g., Extra spicy, Telebirr Ref..." />
+          <button class="btn" onclick="submitWalkinOrder()">Submit & Log Order</button>
+        </div>
+      </div>
+      <div id="tab-streak" class="hidden">
+        <div class="card">
+          <h2>5-Day Streak Validator</h2>
+          <input type="text" id="streakSearchInput" placeholder="Search name, phone, or ID..." oninput="renderStreakCustomers()" />
+          <div id="streakCustomersList" style="margin-top:12px;"><p class="text-muted">Loading customers...</p></div>
+        </div>
+        <div class="card"><h2>Pending Streak Reward Claims</h2><div id="streakClaimsList"><p class="text-muted">No pending streak claims.</p></div></div>
+      </div>
+
+      <div id="tab-costs" class="hidden">
+        <div class="card">
+          <h2>Log Daily Expense / Cost</h2>
+          <label>Expense Description</label><input type="text" id="costTitle" placeholder="e.g., 5kg Tomatoes, Injera, Charcoal" />
+          <label>Category</label>
+          <select id="costCategory"><option value="Ingredients & Food">Ingredients & Food</option><option value="Beverages & Water">Beverages & Water</option><option value="Gas / Charcoal / Power">Gas / Charcoal / Power</option><option value="Cleaning & Supplies">Cleaning & Supplies</option><option value="Staff / Transport">Staff / Transport</option><option value="Other">Other</option></select>
+          <label>Amount Spent (ETB)</label><input type="number" id="costAmount" placeholder="e.g., 450" />
+          <label>Paid From</label>
+          <select id="costSource"><option value="Cash Drawer">Cash Drawer</option><option value="Staff Pocket (Reimburse)">Staff Pocket (Reimburse)</option><option value="Bank / Telebirr">Bank / Telebirr</option></select>
+          <button class="btn" onclick="addDailyCost()">Save Cost Entry</button>
+        </div>
+        <div class="card"><h2><span>Today's Logged Costs</span><strong class="text-gold" id="todayCostTotal">0 ETB</strong></h2><div id="costsList"><p class="text-muted">No costs logged today.</p></div></div>
+      </div>
+
+      <div id="tab-notepad" class="hidden">
+        <div class="card">
+          <h2>Unpaid / Transfer Pending Notepad</h2>
+          <label>Customer Name *</label><input type="text" id="noteCustName" placeholder="e.g., Dawit Tadesse" />
+          <label>Phone Number (Optional)</label><input type="tel" id="noteCustPhone" placeholder="e.g., 0911223344" />
+          <label>What They Used (Food / Drinks) *</label><textarea id="noteItemsUsed" rows="2" placeholder="e.g., 1x Beyaynetu, 2x Buna"></textarea>
+          <label>Amount Owed (ETB) *</label><input type="number" id="noteAmount" placeholder="e.g., 320" />
+          <label>Reason / Status Note</label><input type="text" id="noteReason" placeholder="e.g., Telebirr network down" />
+          <button class="btn btn-warn" onclick="addUnpaidNote()">Save Unpaid Record</button>
+        </div>
+        <div class="card"><h2><span>Pending Unpaid Balances</span><strong style="color:var(--danger);" id="unpaidTotal">0 ETB</strong></h2><div id="unpaidList"><p class="text-muted">No pending unpaid records.</p></div></div>
+      </div>
+
+      <div id="tab-history" class="hidden">
+        <div class="card">
+          <h2><span>Order Cross-Check Log</span><strong class="text-gold" id="histTotalAmt">0 ETB</strong></h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <div><label>Filter Date</label><input type="date" id="histDateFilter" onchange="renderOrderHistory()" /></div>
+            <div><label>Search Table / Staff</label><input type="text" id="histSearch" placeholder="Table, item, staff..." oninput="renderOrderHistory()" /></div>
+          </div>
+          <div id="orderHistoryList"><p class="text-muted">Loading order log...</p></div>
+        </div>
+      </div>
+
+      <div id="tab-bar" class="hidden">
+        <div class="card">
+          <h2>🍸 Bar Inventory Log (Authorized Staff)</h2>
+          <label>Add / Update Drink Stock Item</label>
+          <input type="text" id="barItemName" placeholder="e.g., St. George Beer, Castel, Water 1L, Wine" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div><label>Action</label><select id="barAction"><option value="opening">Opening Count</option><option value="restock">+ Restock Received</option><option value="sold">- Sold / Used</option><option value="spoilage">- Breakage / Spoilage</option></select></div>
+            <div><label>Quantity (Bottles/Units)</label><input type="number" id="barQty" placeholder="e.g., 24" /></div>
+          </div>
+          <input type="text" id="barNote" placeholder="Optional note (e.g., Crate delivered, Broken bottle)" style="margin-top:8px;" />
+          <button class="btn" onclick="logBarInventory()">Save Bar Stock Entry</button>
+        </div>
+        <div class="card"><h2>Live Bar Stock Levels</h2><div id="barStockList"><p class="text-muted">No bar items logged yet.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <nav id="bottomNav" class="nav-bar hidden">
+    <button class="nav-btn active" onclick="switchTab('orders', this)"><span class="nav-icon">🔔</span><span>Orders</span></button>
+    <button class="nav-btn" onclick="switchTab('walkin', this)"><span class="nav-icon">🍽️</span><span>Menu/POS</span></button>
+    <button class="nav-btn" onclick="switchTab('streak', this)"><span class="nav-icon">🔥</span><span>Streak</span></button>
+    <button class="nav-btn" onclick="switchTab('costs', this)"><span class="nav-icon">💸</span><span>Costs</span></button>
+    <button class="nav-btn" onclick="switchTab('notepad', this)"><span class="nav-icon">📒</span><span>Unpaid</span></button>
+    <button class="nav-btn" onclick="switchTab('history', this)"><span class="nav-icon">📋</span><span>History</span></button>
+    <button id="barNavBtn" class="nav-btn hidden" onclick="switchTab('bar', this)"><span class="nav-icon">🍸</span><span>Bar</span></button>
+  </nav>
+
+  <script type="module">
+    const base = "https://www." + "gstatic.com" + "/firebasejs/10.12.2/";
+    const { initializeApp } = await import(base + "firebase-app.js");
+    const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } = await import(base + "firebase-auth.js");
+    const { getDatabase, ref, set, push, update, onValue } = await import(base + "firebase-database.js");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkrzZOLE54KB3_eOlhpYFFAP8-VLQ_feM",
+      authDomain: "msana-restaurant" + ".firebaseapp.com",
+      databaseURL: "https://" + "msana-restaurant-default-rtdb" + ".firebaseio.com",
+      projectId: "msana-restaurant",
+      storageBucket: "msana-restaurant" + ".appspot.com",
+      appId: "1:000000000000:web:msanaapp"
+    };
+
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getDatabase(app);
+    let isRegisterMode = false, currentStaff = null, menuCache = [], customersCache = [], allOrdersCache = [], walkinCart = {}, activeWalkinCat = "All", barStockCache = {};
+    const getTodayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const getYesterdayKey = () => { const d = new Date(Date.now() - 86400000); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
+    window.toggleAuthMode = () => {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById("registerFields").classList.toggle("hidden", !isRegisterMode);
+      document.getElementById("authTitle").textContent = isRegisterMode ? "Register Staff Account" : "Staff Login";
+      document.getElementById("authSubmitBtn").textContent = isRegisterMode ? "Create Staff Account" : "Sign In";
+      document.getElementById("authToggleBtn").textContent = isRegisterMode ? "Back to Login" : "New Staff? Register Account";
+      document.getElementById("authMsg").textContent = "";
+    };
+
+    window.handleAuth = async () => {
+      const email = document.getElementById("authEmail").value.trim(), pass = document.getElementById("authPass").value.trim(), msg = document.getElementById("authMsg");
+      if (!email || !pass) { msg.textContent = "Please enter email and password."; return; }
+      try {
+        if (isRegisterMode) {
+          const name = document.getElementById("regName").value.trim(), tgId = document.getElementById("regTgId").value.trim();
+          if (!name || !tgId) { msg.textContent = "Name and Telegram Chat ID are required."; return; }
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await set(ref(db, "staff/" + tgId), { id: tgId, uid: cred.user.uid, name, email, approved: false, barApproved: false, createdAt: Date.now() });
+        } else { await signInWithEmailAndPassword(auth, email, pass); }
+      } catch (err) { msg.textContent = err.message; }
+    };
+    window.handleForgotPassword = async () => { const e = document.getElementById("authEmail").value.trim(), m = document.getElementById("authMsg"); if (!e) { m.textContent = "Enter email above first."; return; } try { await sendPasswordResetEmail(auth, e); m.textContent = "Reset link sent!"; } catch (err) { m.textContent = err.message; } };
+    window.requestStaffApproval = async () => { const u = auth.currentUser, name = document.getElementById("linkName").value.trim(), tgId = document.getElementById("linkTgId").value.trim(); if (!u || !name || !tgId) return alert("Enter Name and Telegram ID."); await set(ref(db, "staff/" + tgId), { id: tgId, uid: u.uid, name, email: u.email, approved: false, barApproved: false, createdAt: Date.now() }); alert("Request sent! Tap Approve in owner.html."); };
+    window.handleLogout = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      const aS = document.getElementById("authSection"), pS = document.getElementById("pendingApprovalSection"), appS = document.getElementById("appSection"), nav = document.getElementById("bottomNav"), lo = document.getElementById("logoutBtn");
+      if (!user) { aS.classList.remove("hidden"); pS.classList.add("hidden"); appS.classList.add("hidden"); nav.classList.add("hidden"); lo.classList.add("hidden"); return; }
+      lo.classList.remove("hidden");
+      onValue(ref(db, "staff"), (snap) => {
+        const data = Object.values(snap.val() || {}).find(s => s.uid === user.uid || (s.email || "").toLowerCase() === (user.email || "").toLowerCase());
+        if (!data || !data.approved) { aS.classList.add("hidden"); pS.classList.remove("hidden"); appS.classList.add("hidden"); nav.classList.add("hidden"); }
+        else {
+          currentStaff = data; document.getElementById("staffSubtitle").textContent = "Logged in: " + data.name + (data.barApproved ? " • 🍸 Bar" : "");
+          document.getElementById("barNavBtn").classList.toggle("hidden", !data.barApproved);
+          aS.classList.add("hidden"); pS.classList.add("hidden"); appS.classList.remove("hidden"); nav.classList.remove("hidden");
+          initListeners();
+        }
+      });
+    });
+
+    window.switchTab = (t, b) => { ["orders", "walkin", "streak", "costs", "notepad", "history", "bar"].forEach(x => document.getElementById("tab-" + x).classList.add("hidden")); document.getElementById("tab-" + t).classList.remove("hidden"); document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); };
+
+    let listenersStarted = false;
+    function initListeners() {
+      if (listenersStarted) return; listenersStarted = true;
+      document.getElementById("histDateFilter").value = getTodayKey();
+      onValue(ref(db, "orders"), (snap) => {
+        allOrdersCache = Object.entries(snap.val() || {}).map(([key, o]) => ({ key, ...o }));
+        const active = allOrdersCache.filter(o => o.status === "pending" || o.status === "accepted").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("activeOrderCount").textContent = active.length + " Active";
+        document.getElementById("ordersList").innerHTML = !active.length ? "<p class='text-muted'>No active orders right now.</p>" : active.map(o => "<div class='order-item'><div class='order-top'><strong>" + (o.table || "Walk-In") + " • <span class='text-gold'>" + (o.total || 0) + " ETB</span></strong><span class='badge " + (o.status === "pending" ? "badge-pending" : "badge-accepted") + "'>" + o.status + "</span></div><div style='font-size:13px;margin:6px 0;'>" + (o.items || []).join(", ") + "</div><div class='text-muted'>💳 " + (o.payment || "Cash") + (o.txRef ? " (Ref: " + o.txRef + ")" : "") + "</div>" + (o.streakClaimed ? "<div style='margin-top:6px;'><span class='badge badge-streak'>🔥 5-Day Streak " + (o.streakValidated ? "✅ VALIDATED" : "⏳ NEEDS VALIDATION") + "</span></div>" : "") + "<div class='action-row'>" + (o.status === "pending" ? "<button class='btn btn-success' onclick=\"updateOrderStatus('" + o.key + "','accepted')\">✅ Accept</button>" : "<div></div>") + "<button class='btn' onclick=\"updateOrderStatus('" + o.key + "','completed')\">🍽️ Ready</button><button class='btn btn-danger' onclick=\"updateOrderStatus('" + o.key + "','rejected')\">❌ Reject</button></div></div>").join("");
+        const claims = allOrdersCache.filter(o => o.streakClaimed && !o.streakValidated && o.status !== "rejected");
+        document.getElementById("streakClaimsList").innerHTML = !claims.length ? "<p class='text-muted'>No pending streak claims.</p>" : claims.map(o => "<div class='order-item'><div class='order-top'><strong>" + (o.customerName || o.table) + "</strong><span class='badge badge-streak'>5-Day Reward</span></div><div style='font-size:13px;margin:4px 0;'>" + (o.items || []).join(", ") + " (" + o.total + " ETB)</div><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;'><button class='btn btn-success' style='margin-top:0;padding:8px;font-size:12px;' onclick=\"approveOrderStreak('" + o.key + "','" + (o.customerId || "") + "')\">✅ Validate</button><button class='btn btn-danger' style='margin-top:0;padding:8px;font-size:12px;' onclick=\"rejectOrderStreak('" + o.key + "')\">❌ Deny</button></div></div>").join("");
+        renderOrderHistory();
+      });
+      onValue(ref(db, "customers"), (snap) => { customersCache = Object.entries(snap.val() || {}).map(([id, c]) => ({ id, ...c })); renderStreakCustomers(); });
+      onValue(ref(db, "menu"), (snap) => { menuCache = Object.entries(snap.val() || {}).map(([id, item]) => ({ id, ...item })); renderMenuPicker(); });
+      onValue(ref(db, "costs"), (snap) => {
+        const items = Object.entries(snap.val() || {}).map(([id, c]) => ({ id, ...c })).filter(c => c.dateKey === getTodayKey()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("todayCostTotal").textContent = items.reduce((s, c) => s + Number(c.amount || 0), 0) + " ETB";
+        document.getElementById("costsList").innerHTML = !items.length ? "<p class='text-muted'>No costs logged today.</p>" : items.map(c => "<div class='order-item' style='display:flex;justify-content:space-between;align-items:center;'><div><strong>" + c.title + "</strong><div class='text-muted'>" + c.category + " • " + c.source + " • By " + c.loggedBy + "</div></div><strong class='text-gold'>" + c.amount + " ETB</strong></div>").join("");
+      });
+      onValue(ref(db, "unpaid_notes"), (snap) => {
+        const notes = Object.entries(snap.val() || {}).map(([id, n]) => ({ id, ...n })).filter(n => !n.paid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("unpaidTotal").textContent = notes.reduce((s, n) => s + Number(n.amount || 0), 0) + " ETB";
+        document.getElementById("unpaidList").innerHTML = !notes.length ? "<p class='text-muted'>All clear! No unpaid records.</p>" : notes.map(n => "<div class='order-item'><div class='order-top'><strong>" + n.customerName + (n.phone ? " (" + n.phone + ")" : "") + "</strong><strong style='color:var(--danger);'>" + n.amount + " ETB</strong></div><div style='font-size:13px;margin:4px 0;'><strong>Used:</strong> " + n.itemsUsed + "</div><div class='text-muted'>" + (n.reason || "Transfer not paid") + " • By " + n.loggedBy + " (" + n.dateKey + ")</div><button class='btn btn-success' style='margin-top:8px;padding:8px;font-size:12px;' onclick=\"markNotePaid('" + n.id + "','" + n.customerName + "'," + n.amount + ")\">✅ Mark Paid / Transfer Received</button></div>").join("");
+      });
+      onValue(ref(db, "bar_inventory"), (snap) => { barStockCache = snap.val() || {}; renderBarStock(); });
+    }
+    window.updateOrderStatus = async (id, status) => { await update(ref(db, "orders/" + id), { status, handledBy: currentStaff?.name || "Staff", updatedAt: Date.now() }); };
+
+    window.renderOrderHistory = () => {
+      const fDate = document.getElementById("histDateFilter")?.value || "", q = (document.getElementById("histSearch")?.value || "").toLowerCase().trim();
+      const filtered = allOrdersCache.filter(o => {
+        const oDate = o.dateKey || (o.createdAt ? new Date(o.createdAt).toISOString().slice(0, 10) : "");
+        const blob = ((o.table || "") + " " + (o.takenBy || "") + " " + (o.handledBy || "") + " " + (o.items || []).join(" ")).toLowerCase();
+        return (!fDate || oDate === fDate) && (!q || blob.includes(q));
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const validSum = filtered.filter(o => o.status !== "rejected").reduce((s, o) => s + Number(o.total || 0), 0);
+      document.getElementById("histTotalAmt").textContent = validSum + " ETB (" + filtered.length + ")";
+      document.getElementById("orderHistoryList").innerHTML = !filtered.length ? "<p class='text-muted'>No logged orders for this date.</p>" : filtered.map(o => {
+        const t = o.createdAt ? new Date(o.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        return "<div class='order-item'><div class='order-top'><strong>" + (o.table || "Walk-In") + " • <span class='text-gold'>" + (o.total || 0) + " ETB</span></strong><span class='badge " + (o.status === "rejected" ? "badge-pending" : "badge-accepted") + "'>" + o.status + "</span></div><div style='font-size:13px;margin:4px 0;'>" + (o.items || []).join(", ") + "</div><div class='text-muted'>🕒 " + t + " • 💳 " + (o.payment || "Cash") + " • Taken: " + (o.takenBy || "Customer App") + (o.handledBy ? " • Done: " + o.handledBy : "") + "</div></div>";
+      }).join("");
+    };
+
+    window.setWalkinCat = (c) => { activeWalkinCat = c; renderMenuPicker(); };
+    window.renderMenuPicker = () => {
+      const cats = ["All", ...new Set(menuCache.map(m => m.category || "Menu"))];
+      document.getElementById("walkinCatTabs").innerHTML = cats.map(c => "<button class='btn-sm' style='white-space:nowrap;" + (c === activeWalkinCat ? "background:var(--gold);color:#072015;font-weight:700;" : "") + "' onclick=\"setWalkinCat('" + c + "')\">" + c + "</button>").join("");
+      const q = document.getElementById("menuSearch").value.toLowerCase();
+      const filtered = menuCache.filter(m => (activeWalkinCat === "All" || m.category === activeWalkinCat) && ((m.name || "").toLowerCase().includes(q) || (m.nameAm || "").includes(q)));
+      document.getElementById("menuPickerGrid").innerHTML = !filtered.length ? "<p class='text-muted' style='grid-column:span 2;'>No matching items.</p>" : filtered.map(m => "<button class='menu-chip' " + (m.soldOut ? "disabled style='opacity:0.45;'" : "") + " onclick=\"addToWalkinCart('" + m.id + "')\"><img src='" + (m.image || "logo.jpg") + "' onerror=\"this.src='logo.jpg'\" style='width:38px;height:38px;border-radius:6px;object-fit:cover;' /><div><strong>" + m.name + (m.nameAm ? " (" + m.nameAm + ")" : "") + "</strong><span>" + (m.soldOut ? "SOLD OUT" : m.price + " ETB") + "</span></div></button>").join("");
+    };
+
+    window.addToWalkinCart = (id) => { const m = menuCache.find(x => x.id === id); if (!m || m.soldOut) return; if (!walkinCart[id]) walkinCart[id] = { name: m.name, price: Number(m.price), qty: 0 }; walkinCart[id].qty++; renderWalkinCart(); };
+    window.changeWalkinQty = (id, d) => { if (!walkinCart[id]) return; walkinCart[id].qty += d; if (walkinCart[id].qty <= 0) delete walkinCart[id]; renderWalkinCart(); };
+    function renderWalkinCart() {
+      const entries = Object.entries(walkinCart); let total = 0;
+      document.getElementById("walkinCartList").innerHTML = !entries.length ? "<p class='text-muted'>No items selected yet.</p>" : entries.map(([id, i]) => { total += i.price * i.qty; return "<div class='cart-line'><span>" + i.name + " (" + i.price + " ETB)</span><div class='qty-ctrl' style='display:flex;align-items:center;gap:6px;'><button onclick=\"changeWalkinQty('" + id + "',-1)\">-</button><strong>" + i.qty + "</strong><button onclick=\"changeWalkinQty('" + id + "',1)\">+</button></div></div>"; }).join("");
+      document.getElementById("walkinTotal").textContent = total;
+    }
+
+    window.submitWalkinOrder = async () => {
+      const table = document.getElementById("walkinTable").value.trim() || "Walk-In Customer", payment = document.getElementById("walkinPayment").value, note = document.getElementById("walkinNote").value.trim(), entries = Object.values(walkinCart);
+      if (!entries.length) return alert("Select at least one menu item.");
+      const total = entries.reduce((s, i) => s + i.price * i.qty, 0), items = entries.map(i => i.qty + "x " + i.name), refO = push(ref(db, "orders"));
+      await set(refO, { id: refO.key, table, items, total, payment, txRef: note, status: "accepted", source: "staff_walkin", takenBy: currentStaff?.name || "Staff", dateKey: getTodayKey(), createdAt: Date.now() });
+      if (payment === "Unpaid / Pay Later") await set(push(ref(db, "unpaid_notes")), { customerName: table, phone: "", itemsUsed: items.join(", "), amount: total, reason: note || "Walk-in Pay Later", paid: false, loggedBy: currentStaff?.name || "Staff", dateKey: getTodayKey(), createdAt: Date.now() });
+      walkinCart = {}; renderWalkinCart(); document.getElementById("walkinTable").value = ""; document.getElementById("walkinNote").value = ""; alert("Walk-in order logged!");
+    };
+    window.renderStreakCustomers = () => {
+      const q = (document.getElementById("streakSearchInput")?.value || "").toLowerCase().trim(), today = getTodayKey();
+      const list = q ? customersCache.filter(c => (c.name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q) || (c.id || "").toLowerCase().includes(q)) : customersCache.sort((a, b) => (b.streak || 0) - (a.streak || 0)).slice(0, 15);
+      document.getElementById("streakCustomersList").innerHTML = !list.length ? "<p class='text-muted'>No matching customers found.</p>" : list.map(c => {
+        const s = Number(c.streak || 0), done = c.lastValidatedDate === today, dots = [1, 2, 3, 4, 5].map(d => "<div class='dot " + (s >= d ? "filled" : "") + "'>Day " + d + "</div>").join("");
+        return "<div class='order-item'><div class='order-top'><strong>" + (c.name || "Customer") + (c.phone ? " • " + c.phone : "") + "</strong><span class='badge " + (s >= 5 ? "badge-accepted" : "badge-streak") + "'>" + s + " / 5 Days</span></div><div class='text-muted'>ID: " + c.id + " • Last: " + (c.lastValidatedDate || "Never") + "</div><div class='streak-dots'>" + dots + "</div><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;'><button class='btn btn-outline' style='margin-top:0;padding:8px;font-size:12px;' " + (done ? "disabled" : "") + " onclick=\"validateCustomerVisit('" + c.id + "'," + s + ",'" + (c.lastValidatedDate || "") + "')\">" + (done ? "✅ Stamped Today" : "➕ Validate (+1)") + "</button><button class='btn btn-success' style='margin-top:0;padding:8px;font-size:12px;' " + (s < 5 ? "disabled style='opacity:0.4;margin-top:0;padding:8px;font-size:12px;'" : "") + " onclick=\"redeemCustomerStreak('" + c.id + "','" + (c.name || "Customer") + "')\">🎁 Redeem 5-Day</button></div></div>";
+      }).join("");
+    };
+    window.validateCustomerVisit = async (id, cur, last) => { if (last === getTodayKey()) return alert("Already validated today."); const next = (last === getYesterdayKey()) ? Math.min(cur + 1, 5) : 1; await update(ref(db, "customers/" + id), { streak: next, lastValidatedDate: getTodayKey(), validatedBy: currentStaff?.name || "Staff", updatedAt: Date.now() }); alert("Streak is now " + next + "/5 days."); };
+    window.redeemCustomerStreak = async (id, name) => { if (!confirm("Redeem 5-Day Reward for " + name + "?")) return; await update(ref(db, "customers/" + id), { streak: 0, lastRedeemedDate: getTodayKey(), redeemedBy: currentStaff?.name || "Staff", updatedAt: Date.now() }); alert("Redeemed for " + name + "!"); };
+    window.approveOrderStreak = async (oid, cid) => { await update(ref(db, "orders/" + oid), { streakValidated: true, streakValidatedBy: currentStaff?.name || "Staff" }); if (cid) await update(ref(db, "customers/" + cid), { streak: 0, lastRedeemedDate: getTodayKey(), redeemedBy: currentStaff?.name || "Staff" }); alert("Streak validated!"); };
+    window.rejectOrderStreak = async (oid) => { await update(ref(db, "orders/" + oid), { streakClaimed: false }); alert("Streak removed."); };
+
+    window.addDailyCost = async () => { const title = document.getElementById("costTitle").value.trim(), category = document.getElementById("costCategory").value, amount = Number(document.getElementById("costAmount").value), source = document.getElementById("costSource").value; if (!title || !amount || amount <= 0) return alert("Enter description and valid amount."); await set(push(ref(db, "costs")), { title, category, amount, source, loggedBy: currentStaff?.name || "Staff", dateKey: getTodayKey(), createdAt: Date.now() }); document.getElementById("costTitle").value = ""; document.getElementById("costAmount").value = ""; alert("Expense logged!"); };
+    window.addUnpaidNote = async () => { const customerName = document.getElementById("noteCustName").value.trim(), phone = document.getElementById("noteCustPhone").value.trim(), itemsUsed = document.getElementById("noteItemsUsed").value.trim(), amount = Number(document.getElementById("noteAmount").value), reason = document.getElementById("noteReason").value.trim(); if (!customerName || !itemsUsed || !amount || amount <= 0) return alert("Fill Customer Name, What They Used, and Amount."); await set(push(ref(db, "unpaid_notes")), { customerName, phone, itemsUsed, amount, reason: reason || "Transfer not completed yet", paid: false, loggedBy: currentStaff?.name || "Staff", dateKey: getTodayKey(), createdAt: Date.now() }); ["noteCustName", "noteCustPhone", "noteItemsUsed", "noteAmount", "noteReason"].forEach(id => document.getElementById(id).value = ""); alert("Unpaid record saved!"); };
+    window.markNotePaid = async (id, name, amt) => { const method = prompt("Confirm payment from " + name + " (" + amt + " ETB). Method (Cash or Telebirr):", "Telebirr"); if (method) await update(ref(db, "unpaid_notes/" + id), { paid: true, paidMethod: method, paidAt: Date.now(), settledBy: currentStaff?.name || "Staff" }); };
+
+    function renderBarStock() {
+      const items = Object.entries(barStockCache || {}).map(([key, v]) => ({ key, ...v }));
+      document.getElementById("barStockList").innerHTML = !items.length ? "<p class='text-muted'>No bar items logged yet.</p>" : items.map(b => "<div class='order-item' style='display:flex;justify-content:space-between;align-items:center;'><div><strong>" + b.name + "</strong><div class='text-muted'>Last: " + (b.lastAction || "") + " • By " + (b.updatedBy || "") + (b.note ? " (" + b.note + ")" : "") + "</div></div><strong class='text-gold' style='font-size:16px;'>" + (b.qty || 0) + " pcs</strong></div>").join("");
+    }
+    window.logBarInventory = async () => {
+      if (!currentStaff?.barApproved) return alert("Owner Bar Inventory approval required.");
+      const name = document.getElementById("barItemName").value.trim(), action = document.getElementById("barAction").value, qty = Number(document.getElementById("barQty").value), note = document.getElementById("barNote").value.trim();
+      if (!name || isNaN(qty) || qty < 0) return alert("Enter drink name and valid quantity.");
+      const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "_"), cur = Number(barStockCache[key]?.qty || 0);
+      const nextQty = action === "opening" ? qty : (action === "restock" ? cur + qty : Math.max(0, cur - qty));
+      await set(ref(db, "bar_inventory/" + key), { name, qty: nextQty, lastAction: action + " (" + qty + ")", note, updatedBy: currentStaff.name, dateKey: getTodayKey(), updatedAt: Date.now() });
+      await set(push(ref(db, "bar_logs")), { name, action, qty, beforeQty: cur, afterQty: nextQty, note, loggedBy: currentStaff.name, dateKey: getTodayKey(), createdAt: Date.now() });
+      document.getElementById("barItemName").value = ""; document.getElementById("barQty").value = ""; document.getElementById("barNote").value = ""; alert("Bar stock updated: " + name + " = " + nextQty + " pcs");
+    };
+  </script>
+</body>
+</html>
